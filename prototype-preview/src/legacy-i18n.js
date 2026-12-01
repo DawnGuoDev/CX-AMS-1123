@@ -59,6 +59,7 @@ const EN = {
   // 通用按钮
   '新增': 'Add',
   '复制': 'Copy',
+  '复制新增': 'Copy & New',
   '修改': 'Edit',
   '隐藏': 'Hide',
   '取消隐藏': 'Show',
@@ -68,6 +69,7 @@ const EN = {
   '汇出范本': 'Template',
   '汇入': 'Import',
   '储存': 'Save',
+  '储存并继续新增下一位': 'Save & Add Next',
   '取消': 'Cancel',
   '确认': 'Confirm',
   '删除': 'Delete',

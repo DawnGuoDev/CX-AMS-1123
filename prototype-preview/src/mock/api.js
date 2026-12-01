@@ -1,6 +1,7 @@
 // Local mock host: replaces /api + auth/session bootstrap for the standalone preview.
 // Same route shapes as the real app, but state lives in memory only.
 import { previewUser, previewNav, previewMeta, previewOptions, previewAlarms } from './data.js'
+import { validateUserDraft } from '../user-copy.js'
 
 const clone = value => JSON.parse(JSON.stringify(value))
 const alarms = clone(previewAlarms)
@@ -42,7 +43,18 @@ export function createMockApi() {
 
 export function previewMasterStore() {
   const rows = {
-    SBRM_USER: [{ USER_ID: 'E0043258', USER_NAME: '系统管理员', FACTORY_ID: 'F01', ACTIVE: 'Y' }, { USER_ID: 'E0043288', USER_NAME: '值班主管', FACTORY_ID: 'F01', ACTIVE: 'Y' }],
+    SBRM_USER: [
+      { USER_KEY: 'U001', USER_ID: 'E0043258', USER_NAME: '陈柏睿', LAST_NAME: '陈', FIRST_NAME: '柏睿', IPPHONE_IM: 'brook.chen',
+        IPPHONE_EXT: '3258', ALARM_SMS_PHONE: '13800003258', ALARM_PHONE: '03-5678100', HIRE_DATE: '2022-03-14', IS_EMPLOYEE: 'Y',
+        GENDER: 'M', E_MAIL: 'e0043258@example.invalid', PHONE: '03-5678100', MOBILE: '13800003258', TITLE: '设备工程师',
+        SHIFT_KEY: 'A', ORGAN_KEY: '设备工程部', ACTIVE: 'Y' },
+      { USER_KEY: 'U002', USER_ID: 'E0043288', USER_NAME: '王怡君', LAST_NAME: '王', FIRST_NAME: '怡君', IPPHONE_EXT: '3288',
+        ALARM_SMS_PHONE: '13800003288', HIRE_DATE: '2024-06-03', IS_EMPLOYEE: 'Y', GENDER: 'F', E_MAIL: 'e0043288@example.invalid',
+        MOBILE: '13800003288', TITLE: '资深设备工程师', SHIFT_KEY: 'B', ORGAN_KEY: '设备工程部', ACTIVE: 'Y' },
+      { USER_KEY: 'U003', USER_ID: 'E0031182', USER_NAME: '林志豪', LAST_NAME: '林', FIRST_NAME: '志豪', HIRE_DATE: '2020-09-01',
+        IS_EMPLOYEE: 'Y', GENDER: 'M', E_MAIL: 'e0031182@example.invalid', TITLE: '制程工程师', SHIFT_KEY: 'C',
+        ORGAN_KEY: '制程工程部', ACTIVE: 'N' },
+    ],
     SBRM_FACTORY: [{ FACTORY_ID: 'F01', FACTORY_NAME: '一厂', ACTIVE: 'Y' }, { FACTORY_ID: 'F02', FACTORY_NAME: '二厂', ACTIVE: 'Y' }],
     SBRM_EQP: [{ EQP_ID: 'EQP-001', EQP_NAME: '蚀刻机 A', ACTIVE: 'Y' }, { EQP_ID: 'EQP-002', EQP_NAME: '镀膜机 B', ACTIVE: 'N' }],
   }
@@ -50,8 +62,28 @@ export function previewMasterStore() {
     rows: code => clone(rows[code] || []),
     save: (code, row, editing) => {
       const list = rows[code] || (rows[code] = [])
-      if (editing) Object.assign(list.find(r => r.USER_ID === row.USER_ID || r.FACTORY_ID === row.FACTORY_ID || r.EQP_ID === row.EQP_ID) || {}, clone(row))
-      else list.push(clone(row))
+      if (code === 'SBRM_USER' && !editing) {
+        validateUserDraft(row, list.map(item => item.USER_ID))
+        const { PASSWORD: _password, USER_KEY: _ignoredKey, ...values } = clone(row)
+        const created = { ...values, USER_KEY: `U-PREVIEW-${String(list.length + 1).padStart(3, '0')}`, ACTIVE: 'Y' }
+        list.unshift(created)
+        return clone(created)
+      }
+      if (editing) {
+        const key = code === 'SBRM_USER' ? 'USER_KEY' : code === 'SBRM_FACTORY' ? 'FACTORY_ID' : 'EQP_ID'
+        const target = list.find(item => item[key] === row[key])
+        if (!target) throw new Error('找不到要修改的资料')
+        Object.assign(target, clone(row))
+        return clone(target)
+      }
+      list.push({ ...clone(row), ACTIVE: row.ACTIVE || 'Y' })
+      return clone(row)
+    },
+    setActive: (code, key, active) => {
+      const list = rows[code] || []
+      const field = code === 'SBRM_USER' ? 'USER_KEY' : code === 'SBRM_FACTORY' ? 'FACTORY_ID' : 'EQP_ID'
+      const target = list.find(item => item[field] === key)
+      if (target) target.ACTIVE = active
     },
   }
 }

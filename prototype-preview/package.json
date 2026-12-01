@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/user-copy.test.mjs",
+    "test:browser": "node tests/browser-acceptance.mjs",
+    "capture:evidence": "node tests/capture-evidence.mjs"
   },
   "dependencies": {
     "@ant-design/icons-vue": "7.0.1",
@@ -16,6 +19,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "5.2.4",
+    "playwright-core": "1.56.0",
     "vite": "6.4.6"
   },
   "engines": { "node": ">=20.19" }

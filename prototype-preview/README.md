@@ -1,54 +1,44 @@
-# AMS 原型工程（prototype-preview）
+# 原型-使用者列表支持复制新增（源码）
 
-与业务仓库 `DawnGuoDev/CX-AMS-1123` 同源的前端独立预览工程。它复用 `release` 上真实的 Vue 3.5.46 + Ant Design Vue 4.2.6 + Vite 6.4.6 源码、`style.css` 主题、`ConfigProvider` token、侧栏/顶栏外壳与产品组件；所有后端调用由本地 Mock 承接，不启动 Java、H2、SMTP 或定时调度。
+这是 `DawnGuoDev/CX-AMS-1123` 的独立 Vue 原型工程，基于仓库长期原型分支 `codex/prototype-preview` 迭代，与业务 `release @ 28cef45e4967b167b6053c576c1e7624d75ca8ef` 的页面、组件、主题和字段契约对齐。
 
-> 这是“工程能力演示”，不是已批准的业务需求。页面上的资料、ACK 结果与新增记录只保存在当前页面内存，刷新即恢复初态。
+本原型重点演示 `#/page/SBRM_USER` 的“复制新增”：从每一行“操作”列直接发起，复用该行的部门、班别、职称、是否公司员工、性别，清空身份、密码及个人联系方式，并支持“储存并继续新增下一位”。顶部批量/选中态工具条不放“复制新增”；普通新增、修改与其他已迁入页面维持既有预览行为。
 
-## 运行
+## 运行与验证
 
-要求 Node.js >= 20.19。
+要求 Node.js >= 20.19，浏览器验收脚本默认使用 `/usr/local/bin/chromium`。
 
 ```bash
-cd prototype-preview
-npm install          # 独立依赖与锁文件，不继承业务根工程安装链
-npm run dev          # http://127.0.0.1:5173
-npm run build        # 产出 dist/，base 为相对路径，可放在任意静态路径
-cd dist && python3 -m http.server 4173   # 独立网页验收构建产物
+npm ci
+npm test
+npm run build
+npm run preview -- --port 4173
+
+# 另一个终端运行
+npm run test:browser
+npm run capture:evidence
 ```
 
-## 已迁入能力
+- 开发入口：`npm run dev`
+- 生产构建：`dist/`
+- 评审路由：`http://127.0.0.1:4173/#/page/SBRM_USER`
+- 单元测试：复制白名单、连续重置、必填/唯一/邮箱校验。
+- 浏览器验收：工具条不出现复制新增、每行均有行级入口、复制预填、失败保留、连续保存、普通新增、停用来源、响应式与资源/控制台检查。
 
-| 路由 | 内容 |
-| --- | --- |
-| `#/home` | 即时警报汇总 KPI + 真实 `DataGrid`，点击警报识别码打开详情 |
-| `#/page/AVPA013` | 与首页相同的汇总视图（完整报表页未迁入） |
-| `#/page/ACK_LIST` | 待我确认列表（真实 `DataGrid`） |
-| `#/page/TEST` | 测试告警触发表单，触发后打开真实 `AlarmDetail` 弹窗 |
-| `#/page/SBRM_USER`、`SBRM_FACTORY`、`SBRM_EQP` | 主档列表 + 编辑弹窗（`DataGrid` + `RecordDialog` + `FieldForm`） |
-| 其他菜单 | 显示“尚未迁入”空态，按后续需求增量迁入 |
+## 技术栈与目录
 
-真实组件：`AppSidebar`、`DataGrid`、`FieldForm`、`RecordDialog`、`UiCheckbox`、`AlarmDetail`（结构保留，数据源改为 Mock）。导航、表格过滤/排序/分页、主档新建、警报详情 Tab、ACK、测试触发、繁简/英文语言切换均在浏览器中验证过。
+- Vue 3.5.46、Vue Router 4.5.1、Ant Design Vue 4.2.6、`@ant-design/icons-vue` 7.0.1、Vite 6.4.6。
+- `src/pages/MasterPage.vue`：列表、复制新增模式、连续保存、普通新增/修改回归入口。
+- `src/user-copy.js`：SBRM_USER 复制白名单、清空字段与代表性前端校验。
+- `src/mock/data.js`：与最新 metadata 对齐的 SBRM_USER 字段、options 与演示数据。
+- `src/mock/api.js`：前端内存 Mock，模拟新增、唯一冲突、启用/停用；不替代真实后端保证。
+- `docs/design-notes.md`：来源、实现与验收证据。
+- `docs/integration-guide.md`：研发迁回业务仓库的文件/契约/测试映射。
+- `prototype-map.json`：业务基线、原型分支和逐文件来源。
 
-## 目录与宿主适配
+## Mock 边界
 
-```
-prototype-preview/
-  src/main.js            路由（hash 模式，静态托管无 404）
-  src/App.vue            外壳：ConfigProvider 主题 + 侧栏 + 顶栏 + AlarmDetail
-  src/state.js           与业务 state.js 同名的导出，api() 指向 mock
-  src/mock/api.js        本地 Mock（bootstrap/options/alarms/alarms-test/master store）
-  src/mock/data.js       固定初态资料，仅预览用，不是接口契约
-  src/style.js           预览覆盖样式（见下方“已知限制”）
-  src/components / pages 迁入的真实组件与页面
-  docs/                  prototype-engine.md（工程登记）、design-notes.md、evidence/
-```
-
-## 已知限制与适配说明
-
-- `release` 的 `frontend/src/style.css` 末尾包含未裁剪的 Ant 重置规则 `[hidden]{display:none!important}`。页面外壳是 `body` 的最后一个元素，直接复用会被整体隐藏；`src/style.js` 将隐藏规则限定在 `.app-shell` 和 Ant 浮层容器，**不改业务 CSS**。
-- `frontend/public/vendor/opencc.js`（约 1.2MB UMD）保留为静态资源，Vite 不打包该 UMD script；繁中切换时按需加载。
-- 主档资料模型为预览简化（使用者/厂别/机台三类），业务 `MasterPage` 的导入、导出、历史与其余主档未迁入。
-- 报表查询与汇出、设备模拟、真实登录/权限、SMTP 发送结果均未迁入；详情弹窗的通知/交易/层级/回应表格为空态。
-- 数据不会跨刷新保存；预览 Mock 的结果不代表后端能力。
-
-更多来源映射见 `prototype-map.json`，验收记录见 `docs/design-notes.md`。
+- 原型数据只保存在当前页面内存，刷新恢复固定初态。
+- 不运行 Java/H2/Auth/SMTP；不生成真实 USER_KEY、密码哈希或 AddNew 审计。
+- 真实接入继续复用 `POST /api/master/SBRM_USER` 与 `Masters.validate`；密码哈希、唯一性、引用有效性、状态和审计由后端保证。
+- 指定产品规则条目 `kb-yf0n3cjsow3lqa5ly237` 当前读取仍返回 HTTP 500；本次已按上游确认使用 `metadata.json + Masters.validate/Auth/Json.clean` 为事实来源，待条目恢复后补核。

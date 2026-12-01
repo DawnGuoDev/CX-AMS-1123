@@ -12,19 +12,38 @@ export const previewNav = [
   { id: 'n7', code: 'AVMA003', name: '子系统管理', path: '/page/AVMA003' },
   { id: 'n8', code: 'AVMA007', name: '事件通知管理', path: '/page/AVMA007' },
   { id: 'n9', code: 'AVPA004', name: '警报处理查询', path: '/page/AVPA004' },
+  { id: 'n10', code: 'AVPA008', name: '无效警报查询', path: '/page/AVPA008' },
 ]
 
 export const previewMeta = {
   pageTitles: { HOME: '即时警报汇总', ACK_LIST: '待我确认', TEST: '测试告警触发' },
   masters: {
-    SBRM_USER: { title: '使用者管理', columns: [
+    SBRM_USER: { title: '使用者管理', keyField: 'USER_KEY', idField: 'USER_ID',
+      desc: '维护使用者基本资料与 Email 通知地址。', defaults: { SHIFT_KEY: 'A', GENDER: 'M' }, columns: [
       { field: 'USER_ID', label: '使用者代码' }, { field: 'USER_NAME', label: '使用者名称' },
-      { field: 'FACTORY_ID', label: '厂别' }, { field: 'ACTIVE', label: '资料状态' },
+      { field: 'TITLE', label: '职称' }, { field: 'SHIFT_KEY', label: '班别', optionSet: 'shift' },
+      { field: 'ORGAN_KEY', label: '部门', optionSet: 'department' }, { field: 'E_MAIL', label: 'E-Mail' },
+      { field: 'ACTIVE', label: '状态' },
     ], fields: [
       { name: 'USER_ID', label: '使用者代码', required: true, readOnlyOnEdit: true },
       { name: 'USER_NAME', label: '使用者名称', required: true },
-      { name: 'FACTORY_ID', label: '厂别', type: 'select', optionSet: 'factories', required: true },
-      { name: 'ACTIVE', label: '资料状态', type: 'checkbox' },
+      { name: 'LAST_NAME', label: '使用者姓' },
+      { name: 'FIRST_NAME', label: '使用者名' },
+      { name: 'MIDDLE_NAME', label: '中间名' },
+      { name: 'IPPHONE_IM', label: 'IPPhone(IM)' },
+      { name: 'IPPHONE_EXT', label: 'IPPhone(分机)' },
+      { name: 'ALARM_SMS_PHONE', label: '警报短信电话' },
+      { name: 'ALARM_PHONE', label: '警报电话' },
+      { name: 'HIRE_DATE', label: '到职日', type: 'date' },
+      { name: 'IS_EMPLOYEE', label: '是否公司员工', type: 'checkbox' },
+      { name: 'GENDER', label: '性别', type: 'select', optionSet: 'gender' },
+      { name: 'PASSWORD', label: '密码', type: 'password', requiredOnCreate: true, help: '新增时必填；修改时留空保留原密码' },
+      { name: 'E_MAIL', label: 'E-Mail' },
+      { name: 'PHONE', label: '电话' },
+      { name: 'MOBILE', label: 'Mobile' },
+      { name: 'TITLE', label: '职称' },
+      { name: 'SHIFT_KEY', label: '班别', type: 'select', optionSet: 'shift' },
+      { name: 'ORGAN_KEY', label: '部门', type: 'select', optionSet: 'department' },
     ] },
     SBRM_FACTORY: { title: '厂别管理', columns: [
       { field: 'FACTORY_ID', label: '厂别代码' }, { field: 'FACTORY_NAME', label: '厂别名称' }, { field: 'ACTIVE', label: '资料状态' },
@@ -48,6 +67,13 @@ export const previewOptions = {
   subsystems: [{ value: 'S01', label: 'S01 · 蚀刻' }, { value: 'S02', label: 'S02 · 薄膜' }],
   eqps: [{ value: 'EQP-001', label: 'EQP-001 · 蚀刻机 A' }, { value: 'EQP-002', label: 'EQP-002 · 镀膜机 B' }],
   alarmCodes: [{ value: 'ALM-101', label: 'ALM-101 · 温度超限' }, { value: 'ALM-102', label: 'ALM-102 · 压力异常' }],
+  gender: [{ value: 'M', label: '男' }, { value: 'F', label: '女' }],
+  shift: [{ value: 'A', label: 'A 班' }, { value: 'B', label: 'B 班' }, { value: 'C', label: 'C 班' }, { value: 'D', label: 'D 班' }],
+  department: [
+    { value: '设备工程部', label: '设备工程部' },
+    { value: '制程工程部', label: '制程工程部' },
+    { value: '生产运营部', label: '生产运营部' },
+  ],
 }
 
 export const previewAlarms = [

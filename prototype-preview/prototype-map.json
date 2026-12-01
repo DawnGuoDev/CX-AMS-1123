@@ -1,5 +1,5 @@
 {
-  "$comment": "Points at the preview project that this repository's long-lived prototype branch maintains. Keep it in sync with docs/prototype-engine.md on the business baseline branch.",
+  "$comment": "Source and integration mapping for 原型-使用者列表支持复制新增.",
   "schemaVersion": 1,
   "repository": {
     "name": "DawnGuoDev/CX-AMS-1123",
@@ -7,69 +7,65 @@
   },
   "businessBaseline": {
     "branch": "release",
-    "commit": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-    "checkedAt": "2026-11-26"
+    "commit": "28cef45e4967b167b6053c576c1e7624d75ca8ef",
+    "checkedAt": "2026-12-01"
   },
   "prototype": {
-    "branch": "codex/prototype-preview",
+    "sourceBranch": "codex/prototype-preview",
+    "sourceCommit": "34bcf30fb9ac7ef0979bdcdf2586b47d38c68231",
     "projectPath": "prototype-preview",
-    "verifiedCommit": "6c9095242a8019605589a2968dbece9a69c9cca2",
-    "publishName": "CX-AMS-1123原型工程演示",
-    "deterministicRoutes": ["#/home", "#/page/AVPA013", "#/page/ACK_LIST", "#/page/TEST", "#/page/SBRM_USER", "#/page/SBRM_FACTORY", "#/page/SBRM_EQP"]
+    "publishName": "原型-使用者列表支持复制新增",
+    "route": "#/page/SBRM_USER"
   },
   "commands": {
-    "install": "cd prototype-preview && npm install",
-    "dev": "cd prototype-preview && npm run dev",
-    "build": "cd prototype-preview && npm run build",
-    "serveBuilt": "cd prototype-preview/dist && python3 -m http.server 4173"
+    "install": "npm ci",
+    "unitTest": "npm test",
+    "build": "npm run build",
+    "serveBuilt": "npm run preview -- --port 4173",
+    "browserAcceptance": "npm run test:browser"
   },
   "hostAdapter": {
-    "entry": "prototype-preview/src/mock/api.js",
-    "stateAdapter": "prototype-preview/src/state.js",
-    "overlayCss": "prototype-preview/src/style.js"
+    "entry": "src/mock/api.js",
+    "fixtures": "src/mock/data.js",
+    "stateAdapter": "src/state.js",
+    "overlayCss": "src/style.js"
   },
   "sources": [
     {
-      "source": "frontend/src/style.css",
-      "target": "prototype-preview/src/style.css",
-      "revision": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-      "adaptation": "verbatim copy; scoped Ant [hidden] rule re-declared in src/style.js"
+      "source": "frontend/src/pages/MasterPage.vue",
+      "target": "src/pages/MasterPage.vue",
+      "revision": "28cef45e4967b167b6053c576c1e7624d75ca8ef",
+      "adaptation": "保留真实页面结构与组件组合；Mock store 替代 /api；通过 DataGrid actions slot 增加 SBRM_USER 每行复制新增入口，并实现复制模式、连续保存和聚焦。"
     },
     {
       "source": "frontend/src/components/{DataGrid,FieldForm,RecordDialog,UiCheckbox,AppSidebar}.vue",
-      "target": "prototype-preview/src/components/",
-      "revision": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-      "adaptation": "real sources; state import points at the mock host adapter; DataGrid header text is now a real link click target"
+      "target": "src/components/",
+      "revision": "28cef45e4967b167b6053c576c1e7624d75ca8ef",
+      "adaptation": "复用真实组件；FieldForm 仅增加稳定 field id/data-field 供聚焦和验收；AppSidebar 迁入最新 AVPA008 导航增量。"
     },
     {
-      "source": "frontend/src/{state.js,filters.js,legacy-i18n.js}",
-      "target": "prototype-preview/src/{state.js,filters.js,legacy-i18n.js}",
-      "revision": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-      "adaptation": "state api()/bootstrap() route to createMockApi(); legacy-i18n loads the OpenCC UMD asset on demand"
+      "source": "frontend/src/style.css, frontend/src/App.vue",
+      "target": "src/style.css, src/App.vue",
+      "revision": "28cef45e4967b167b6053c576c1e7624d75ca8ef",
+      "adaptation": "复用产品主题与外壳；预览自动 bootstrap Mock 用户。"
     },
     {
-      "source": "frontend/src/components/AlarmDetail.vue",
-      "target": "prototype-preview/src/components/AlarmDetail.vue",
-      "revision": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-      "adaptation": "history-dialog branch and record data removed (mock has none); ACK calls the mock"
+      "source": "backend/src/main/resources/metadata.json#SBRM_USER",
+      "target": "src/mock/data.js#previewMeta.masters.SBRM_USER",
+      "revision": "28cef45e4967b167b6053c576c1e7624d75ca8ef",
+      "adaptation": "对齐字段、必填、readOnlyOnEdit、requiredOnCreate、defaults 与 optionSet。"
     },
     {
-      "source": "frontend/src/pages/{Workspace,MasterPage,OperationsPage}.vue",
-      "target": "prototype-preview/src/pages/",
-      "revision": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-      "adaptation": "MasterPage persistence uses the preview master store; OperationsPage drops DeviceSimulator; ReportPage not migrated"
-    },
-    {
-      "source": "frontend/src/App.vue, frontend/src/pages/ReportPage.vue (KPI + DataGrid pattern only)",
-      "target": "prototype-preview/src/App.vue, prototype-preview/src/pages/HomePage.vue",
-      "revision": "13c84348c339d0acea9062954b043b1ec7e56e5d",
-      "adaptation": "login replaced by auto-bootstrap; home is a preview-only composition of the real shell and DataGrid"
+      "source": "PRD REQ-001/002/003",
+      "target": "src/user-copy.js, src/mock/api.js, tests/",
+      "adaptation": "集中复制字段规则，模拟唯一/邮箱错误与连续录入，提供单元和浏览器验收。"
     }
   ],
-  "notMigrated": [
-    "ReportPage (AVPA013/AVPA004/AVPA007) query/export flow",
-    "DeviceSimulator inside OperationsPage",
-    "MasterPage extra master types (AVMA003/AVMA004/AVMA007/AVMA009)",
-    "Real auth/session, SMTP, Java API, scheduler"
+  "notMocked": [
+    "PASSWORD_HASH 生成与真实登录",
+    "服务端 USER_KEY 与 AddNew 审计",
+    "部门 optionSet 的服务端存在/启用校验",
+    "401 会话过期处理",
+    "真实导入导出和历史资料"
   ]
 }
