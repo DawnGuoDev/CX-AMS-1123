@@ -26,7 +26,7 @@
 
 ## 原型工程
 
-原型初始化工程在独立分支 `codex/prototype-preview` 的 `prototype-preview/` 目录（基于 `release @ 13c84348`），用于页面与交互验证，数据由前端 Mock 提供。构建、预览命令与当前迁移范围见 [docs/prototype-engine.md](docs/prototype-engine.md)。
+原型工程在独立分支 `codex/prototype-preview` 的 `prototype-preview/` 目录（当前基于 `release @ 28cef45e`），用于页面与交互验证，数据由前端 Mock 提供。“使用者列表支持复制新增”已在原型中确认，行级入口、连续新增、构建/验收与研发接续说明见 [docs/prototype-engine.md](docs/prototype-engine.md)。
 
 ## 本地运行
 
